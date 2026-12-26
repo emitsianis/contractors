@@ -25,6 +25,8 @@
  */
 import { Router } from "express";
 import { pool } from "./db.ts";
+import z from "zod";
+import { contractSchema } from "../shared/contract.ts";
 
 export const contractsRouter = Router();
 
@@ -57,10 +59,90 @@ export async function findContract(id: number) {
   return result.rows[0];
 }
 
-contractsRouter.post("/", async (_req, res) => {
-  res.status(501).json({ error: "Not built yet" });
+function firstErrors(error: z.ZodError) {
+  const { fieldErrors } = z.flattenError(error);
+  return Object.fromEntries(
+    Object.entries<string[]>(fieldErrors).map(([field, messages]) => [
+      field,
+      messages[0],
+    ]),
+  );
+}
+
+contractsRouter.post("/", async (req, res) => {
+  const result = z.safeParse(contractSchema, req.body);
+  if (result.error) {
+    return res.status(400).json({ errors: firstErrors(result.error) });
+  }
+
+  const { title, contractorId, monthlyRate, startDate, endDate, currency } =
+    result.data;
+
+  let data;
+  try {
+    data = await pool.query(
+      /* sql */ `
+        INSERT INTO
+          contracts (
+            contractor_id,
+            title,
+            monthly_rate,
+            currency,
+            start_date,
+            end_date
+          )
+        VALUES
+          ($1, $2, $3, $4, $5, $6)
+        RETURNING
+          id
+      `,
+      [contractorId, title, monthlyRate, currency, startDate, endDate],
+    );
+  } catch (error) {
+    if ((error as { code?: string }).code === "23503") {
+      return res
+        .status(400)
+        .json({ errors: { contractorId: "Contractor not found" } });
+    }
+    throw error;
+  }
+
+  const contract = await findContract(data.rows[0].id);
+
+  res.status(201).json(contract);
 });
 
-contractsRouter.put("/:id", async (_req, res) => {
-  res.status(501).json({ error: "Not built yet" });
+contractsRouter.put("/:id", async (req, res) => {
+  const result = z.safeParse(contractSchema, req.body);
+  if (result.error) {
+    return res.status(400).json({ errors: firstErrors(result.error) });
+  }
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id))
+    return res.status(404).json({ error: "Contract not found" });
+
+  let contract = await findContract(id);
+  if (!contract) return res.status(404).json({ error: "Contract not found" });
+
+  const { title, monthlyRate, startDate, endDate, currency } = result.data;
+
+  await pool.query(
+    /* sql */ `
+      UPDATE contracts
+      SET
+        title = $1,
+        monthly_rate = $2,
+        currency = $3,
+        start_date = $4,
+        end_date = $5
+      WHERE
+        id = $6
+    `,
+    [title, monthlyRate, currency, startDate, endDate, id],
+  );
+
+  contract = await findContract(id);
+
+  res.status(200).json(contract);
 });

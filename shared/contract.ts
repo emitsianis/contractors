@@ -35,10 +35,8 @@ export const contractSchema = z
     contractorId: z.number("Choose a contractor").int().min(1),
     title: z.string("Title is required").trim().min(1),
     monthlyRate: z
-      .string()
-      .regex(/^\d{1,8}(\.\d{1,2})?$/, {
-        message: "Enter an amount like 4200.50",
-      })
+      .string("Enter an amount like 4200.50")
+      .regex(/^\d{1,8}(\.\d{1,2})?$/)
       .refine((val) => parseFloat(val) > 0),
     currency: z.enum(["EUR", "USD", "GBP"], "Choose a currency"),
     startDate: z.iso.date("Enter a start date"),
