@@ -4,10 +4,20 @@ A small contractor payroll app. You write the parts worth knowing, the boring
 parts are ready.
 
     npm run dev        app on http://localhost:5180, API on 3100
-    npm run check      types, lint and the API checks
+    npm run check      types, lint, API checks and page tests
+    npm run test:api   only the API checks   (own database: payroll_test)
+    npm run test:page  only the page tests
+    npm run bugs       plants bugs in a copy, shows which ones no check catches
     npm run db:reset   fresh data (deletes your changes)
 
 Postgres runs in the `iv-postgres` container: `docker start iv-postgres`.
+
+## Feature 2, in order
+
+1. `shared/contract.ts`: the rules, with Zod
+2. `server/contracts.ts`: POST and PUT
+3. `src/contracts/ContractForm.tsx`: the form
+4. `harness/bugs.ts`: plant bugs, add the checks that are missing
 
 ## Features, each with one harness piece
 
