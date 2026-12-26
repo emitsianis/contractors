@@ -30,10 +30,24 @@
  */
 import { z } from "zod";
 
-export const contractSchema = z.object({
-  title: z.string(),
-  // the other 5 fields, and the real rules for title
-});
+export const contractSchema = z
+  .object({
+    contractorId: z.number("Choose a contractor").int().min(1),
+    title: z.string("Title is required").trim().min(1),
+    monthlyRate: z
+      .string()
+      .regex(/^\d{1,8}(\.\d{1,2})?$/, {
+        message: "Enter an amount like 4200.50",
+      })
+      .refine((val) => parseFloat(val) > 0),
+    currency: z.enum(["EUR", "USD", "GBP"], "Choose a currency"),
+    startDate: z.iso.date("Enter a start date"),
+    endDate: z.iso.date("Enter a valid end date").nullable(),
+  })
+  .refine((data) => !data.endDate || data.endDate >= data.startDate, {
+    error: "End date is before the start",
+    path: ["endDate"],
+  });
 
 /** What the form sends. The type comes from the schema, so they can't differ. */
 export type ContractInput = z.infer<typeof contractSchema>;
