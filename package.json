@@ -1,0 +1,38 @@
+{
+  "name": "payroll",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch --env-file=.env server/index.ts",
+    "dev:web": "vite --port 5180 --strictPort",
+    "db:reset": "docker exec -i iv-postgres psql -U postgres < db/schema.sql",
+    "check": "tsc -b && oxlint && node --env-file=.env --test \"checks/*.test.ts\"",
+    "build": "tsc -b && vite build"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-embed": "^0.8.2",
+    "prettier-plugin-sql": "^0.20.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.6"
+  }
+}
