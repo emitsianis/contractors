@@ -41,6 +41,7 @@ test("the first load shows Loading..., then the table", async () => {
 
   answer(Response.json([ana]));
   expect(await screen.findByText("Ana Silva")).toBeTruthy();
+  expect(screen.queryByText("No email")).toBeTruthy();
   expect(screen.queryByText("Loading...")).toBeNull();
 });
 
@@ -79,4 +80,16 @@ test("one request is sent per search", async () => {
 
   const urls = vi.mocked(fetch).mock.calls.map(([url]) => url);
   expect(urls).toHaveLength(2);
+});
+
+test("adding spaces to a query does not send more requests", async () => {
+  openPage(async (url) => Response.json(url.endsWith("q=") ? [ana] : []));
+
+  await screen.findByText("Ana Silva");
+
+  await userEvent.type(screen.getByRole("textbox"), "  zzz ");
+  await screen.findByText(/No contractors match "zzz"/);
+
+  const urls = vi.mocked(fetch).mock.calls.map(([url]) => url);
+  expect(urls).toStrictEqual(["/api/contractors?q=", "/api/contractors?q=zzz"]);
 });

@@ -56,4 +56,34 @@ export const bugs: Bug[] = [
     find: "useDebouncedValue(text.trim())",
     replace: "useDebouncedValue(text.trim(), 0)",
   },
+  {
+    name: "wrong order of $ params in postgres query",
+    file: "server/contracts.ts",
+    find: "[contractorId, title, monthlyRate, currency, startDate, endDate]",
+    replace: "[contractorId, title, monthlyRate, currency, endDate, startDate]",
+  },
+  {
+    name: "a new contract goes to the wrong contractor",
+    file: "src/contracts/ContractForm.tsx",
+    find: "contractorId: Number(formValue.contractorId),",
+    replace: "contractorId: 1,",
+  },
+  {
+    name: "the untrimmed value is used as a query",
+    file: "src/contractors/ContractorsPage.tsx",
+    find: "const query = useDebouncedValue(text.trim())",
+    replace: "const query = useDebouncedValue(text)",
+  },
+  {
+    name: "a missing email is not covered in the ui",
+    file: "src/contractors/ContractorsPage.tsx",
+    find: `Td>{item.email ?? "No email"}</Td>`,
+    replace: `Td>{item.email}</Td>`,
+  },
+  {
+    name: "no empty option, ui and state differ",
+    file: "src/contracts/ContractForm.tsx",
+    find: `<option value="">Choose a contractor</option>`,
+    replace: "",
+  },
 ];
