@@ -32,10 +32,11 @@
  */
 import { useState } from "react";
 import { Button, Card, Field, Input, Select } from "../ui.tsx";
-import { saveContract, type Contract } from "./api.ts";
+import { FieldsError, saveContract, type Contract } from "./api.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getContractors, type Contractor } from "../contractors/api.ts";
 import { contractSchema, type ContractInput } from "../../shared/contract.ts";
+import z from "zod";
 
 type Props = {
   /** The contract to edit. Missing when adding a new one. */
@@ -48,13 +49,7 @@ const currencies = ["EUR", "USD", "GBP"];
 export function ContractForm({ contract, onClose }: Props) {
   const queryClient = useQueryClient();
 
-  const { data } = useQuery<Contractor[]>({
-    queryKey: ["contractors", ""],
-    queryFn: ({ signal }) => getContractors("", signal),
-    retry: false,
-    staleTime: 60_000,
-  });
-
+  const [submitted, setSubmitted] = useState(false);
   const [formValue, setFormValue] = useState({
     contractorId: String(contract?.contractorId ?? ""),
     title: contract?.title ?? "",
@@ -62,6 +57,13 @@ export function ContractForm({ contract, onClose }: Props) {
     currency: contract?.currency ?? "EUR",
     startDate: contract?.startDate ?? "",
     endDate: contract?.endDate ?? "",
+  });
+
+  const { data } = useQuery<Contractor[]>({
+    queryKey: ["contractors", ""],
+    queryFn: ({ signal }) => getContractors("", signal),
+    retry: false,
+    staleTime: 60_000,
   });
 
   const addMutation = useMutation({
@@ -73,21 +75,35 @@ export function ContractForm({ contract, onClose }: Props) {
     },
   });
 
+  const result = contractSchema.safeParse({
+    ...formValue,
+    contractorId: Number(formValue.contractorId),
+    endDate: formValue.endDate || null,
+  });
+
+  const errors =
+    submitted && result.error ? z.flattenError(result.error).fieldErrors : {};
+
+  const serverErrors: Record<string, string> =
+    addMutation.error instanceof FieldsError ? addMutation.error.fields : {};
+
   return (
     <Card>
+      {addMutation.error && !(addMutation.error instanceof FieldsError) && (
+        <p className="mb-4 text-sm text-red-600">{addMutation.error.message}</p>
+      )}
       <form
+        onChange={() => addMutation.reset()}
         onSubmit={(e) => {
           e.preventDefault();
-
-          const result = contractSchema.safeParse({
-            ...formValue,
-            contractorId: Number(formValue.contractorId),
-            endDate: formValue.endDate || null,
-          });
+          setSubmitted(true);
           if (result.success) addMutation.mutate(result.data);
         }}
       >
-        <Field label="Contractor">
+        <Field
+          label="Contractor"
+          error={errors.contractorId?.[0] ?? serverErrors.contractorId}
+        >
           <Select
             disabled={!!contract}
             value={formValue.contractorId}
@@ -108,7 +124,7 @@ export function ContractForm({ contract, onClose }: Props) {
               ))}
           </Select>
         </Field>
-        <Field label="Title">
+        <Field label="Title" error={errors.title?.[0] ?? serverErrors.title}>
           <Input
             value={formValue.title}
             onChange={(e) =>
@@ -116,7 +132,10 @@ export function ContractForm({ contract, onClose }: Props) {
             }
           />
         </Field>
-        <Field label="Monthly Rate">
+        <Field
+          label="Monthly Rate"
+          error={errors.monthlyRate?.[0] ?? serverErrors.monthlyRate}
+        >
           <Input
             value={formValue.monthlyRate}
             onChange={(e) =>
@@ -124,7 +143,10 @@ export function ContractForm({ contract, onClose }: Props) {
             }
           />
         </Field>
-        <Field label="Currency">
+        <Field
+          label="Currency"
+          error={errors.currency?.[0] ?? serverErrors.currency}
+        >
           <Select
             value={formValue.currency ?? ""}
             onChange={(e) =>
@@ -141,7 +163,10 @@ export function ContractForm({ contract, onClose }: Props) {
             ))}
           </Select>
         </Field>
-        <Field label="Start Date">
+        <Field
+          label="Start Date"
+          error={errors.startDate?.[0] ?? serverErrors.startDate}
+        >
           <Input
             type="date"
             value={formValue.startDate}
@@ -150,7 +175,10 @@ export function ContractForm({ contract, onClose }: Props) {
             }
           />
         </Field>
-        <Field label="End Date">
+        <Field
+          label="End Date"
+          error={errors.endDate?.[0] ?? serverErrors.endDate}
+        >
           <Input
             type="date"
             value={formValue.endDate}
