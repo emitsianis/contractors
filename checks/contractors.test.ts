@@ -95,7 +95,6 @@ test("a quote in q is just text", async () => {
   assert.deepEqual(await getContractors("' OR 1=1 --"), []);
 });
 
-// Remove  { todo: true }  if you do the bonus.
 test("bonus: % is just text", async () => {
   assert.deepEqual(await getContractors("%"), []);
 });

@@ -52,3 +52,31 @@ test("no results shows what was searched", async () => {
 
   expect(await screen.findByText(/No contractors match "zzz"/)).toBeTruthy();
 });
+
+test("'No contractors match' doesn't show while loading", async () => {
+  openPage((url) => {
+    if (url.endsWith("q=")) return Promise.resolve(Response.json([ana]));
+    if (url.endsWith("q=zzz")) return Promise.resolve(Response.json([]));
+    return new Promise<Response>(() => {});
+  });
+  await screen.findByText("Ana Silva");
+
+  await userEvent.type(screen.getByRole("textbox"), "zzz");
+  await screen.findByText(/No contractors match "zzz"/);
+
+  await userEvent.type(screen.getByRole("textbox"), "a");
+  await screen.findByText("Loading...");
+  expect(screen.queryByText(/No contractors match/)).toBeNull();
+});
+
+test("one request is sent per search", async () => {
+  openPage(async (url) => Response.json(url.endsWith("q=") ? [ana] : []));
+
+  await screen.findByText("Ana Silva");
+
+  await userEvent.type(screen.getByRole("textbox"), "zzz");
+  await screen.findByText(/No contractors match "zzz"/);
+
+  const urls = vi.mocked(fetch).mock.calls.map(([url]) => url);
+  expect(urls).toHaveLength(2);
+});

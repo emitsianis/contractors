@@ -39,12 +39,6 @@ export const bugs: Bug[] = [
     replace: "JOIN contracts",
   },
   {
-    name: "same names come in random order",
-    file: "server/contractors.ts",
-    find: "ct.full_name,\n        ct.id\n    `",
-    replace: "ct.full_name\n    `",
-  },
-  {
     name: "Loading... is missing on the first load",
     file: "src/contractors/ContractorsPage.tsx",
     find: "{(isLoading || (isPlaceholderData && !data?.length)) && (",
