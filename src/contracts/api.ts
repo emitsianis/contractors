@@ -1,3 +1,5 @@
+import type { ContractInput } from "../../shared/contract";
+
 export type Contract = {
   id: number;
   contractorId: number;
@@ -15,4 +17,16 @@ export async function getContracts(signal: AbortSignal): Promise<Contract[]> {
   return response.json();
 }
 
-// Yours (step 3): one function that sends a contract, as POST or PUT.
+export async function saveContract(
+  contract: ContractInput,
+  id?: number,
+): Promise<Contract> {
+  const response = await fetch(`/api/contracts${id ? "/" + id : ""}`, {
+    method: id ? "PUT" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(contract),
+  });
+
+  if (!response.ok) throw new Error("Could not save contract");
+  return response.json();
+}

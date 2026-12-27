@@ -9,7 +9,6 @@ import { getContracts, type Contract } from "./api.ts";
 import { ContractForm } from "./ContractForm.tsx";
 
 export function ContractsPage() {
-  // null: form closed, "new": adding, a contract: editing that one
   const [editing, setEditing] = useState<Contract | "new" | null>(null);
 
   const { data, error, isLoading, refetch } = useQuery({
@@ -26,6 +25,7 @@ export function ContractsPage() {
 
       {editing && (
         <ContractForm
+          key={editing === "new" ? "new" : editing.id}
           contract={editing === "new" ? undefined : editing}
           onClose={() => setEditing(null)}
         />
