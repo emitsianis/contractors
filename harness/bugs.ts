@@ -86,4 +86,34 @@ export const bugs: Bug[] = [
     find: `<option value="">Choose a contractor</option>`,
     replace: "",
   },
+  {
+    name: "payments come back oldest first",
+    file: "server/payments.ts",
+    find: "p.paid_on DESC, p.id DESC",
+    replace: "p.paid_on ASC, p.id ASC",
+  },
+  {
+    name: "status filter compares the wrong column",
+    file: "server/payments.ts",
+    find: "p.status = $1",
+    replace: "p.currency = $1",
+  },
+  {
+    name: "month filter matches year instead of year-month",
+    file: "server/payments.ts",
+    find: "TO_CHAR(p.paid_on, 'YYYY-MM')",
+    replace: "TO_CHAR(p.paid_on, 'YYYY')",
+  },
+  {
+    name: "any status value is accepted",
+    file: "server/payments.ts",
+    find: `z.enum(["paid", "pending", "failed"], "Invalid status").optional()`,
+    replace: "z.string().optional()",
+  },
+  {
+    name: "invalid month format passes validation",
+    file: "server/payments.ts",
+    find: `.regex(/^\\d{4}-(0[1-9]|1[0-2])$/, "Invalid month")`,
+    replace: "",
+  },
 ];

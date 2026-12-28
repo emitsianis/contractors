@@ -27,6 +27,7 @@ import { Router } from "express";
 import { pool } from "./db.ts";
 import z from "zod";
 import { contractSchema } from "../shared/contract.ts";
+import { firstErrors } from "./utils.ts";
 
 export const contractsRouter = Router();
 
@@ -59,15 +60,6 @@ export async function findContract(id: number) {
   return result.rows[0];
 }
 
-function firstErrors(error: z.ZodError) {
-  const { fieldErrors } = z.flattenError(error);
-  return Object.fromEntries(
-    Object.entries<string[]>(fieldErrors).map(([field, messages]) => [
-      field,
-      messages[0],
-    ]),
-  );
-}
 
 contractsRouter.post("/", async (req, res) => {
   const result = z.safeParse(contractSchema, req.body);
