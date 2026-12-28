@@ -85,7 +85,9 @@ test("?status and ?month can be combined", async () => {
   assert.equal(status, 200);
   assert.equal(payments.length, 7);
   assert.ok(
-    payments.every((p) => p.status === "paid" && p.paidOn.startsWith("2026-11")),
+    payments.every(
+      (p) => p.status === "paid" && p.paidOn.startsWith("2026-11"),
+    ),
   );
 });
 
@@ -101,4 +103,15 @@ test("invalid month format returns 400", async () => {
     assert.equal(status, 400, `expected 400 for month=${month}`);
     assert.ok((body as { errors: Record<string, string> }).errors.month);
   }
+});
+
+test("payments of the same day are sorted by id", async () => {
+  const { body } = await get("");
+  const payments = body as Payment[];
+
+  const sorted = payments.toSorted(
+    (a, b) => b.paidOn.localeCompare(a.paidOn) || b.id - a.id,
+  );
+
+  assert.deepEqual(payments, sorted);
 });

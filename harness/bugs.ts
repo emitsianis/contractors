@@ -116,4 +116,10 @@ export const bugs: Bug[] = [
     find: `.regex(/^\\d{4}-(0[1-9]|1[0-2])$/, "Invalid month")`,
     replace: "",
   },
+  {
+    name: "payments of the same day come in random order",
+    file: "server/payments.ts",
+    find: "p.paid_on DESC, p.id DESC",
+    replace: "p.paid_on DESC",
+  },
 ];
