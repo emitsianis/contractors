@@ -89,7 +89,7 @@ export const bugs: Bug[] = [
   {
     name: "payments come back oldest first",
     file: "server/payments.ts",
-    find: "p.paid_on DESC, p.id DESC",
+    find: "p.paid_on DESC,\n        p.id DESC",
     replace: "p.paid_on ASC, p.id ASC",
   },
   {
@@ -119,7 +119,13 @@ export const bugs: Bug[] = [
   {
     name: "payments of the same day come in random order",
     file: "server/payments.ts",
-    find: "p.paid_on DESC, p.id DESC",
+    find: "p.paid_on DESC,\n        p.id DESC",
     replace: "p.paid_on DESC",
+  },
+  {
+    name: "total payments are not a number",
+    file: "server/payments.ts",
+    find: "count(*)::int as payments",
+    replace: "count(*) payments",
   },
 ];

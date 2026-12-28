@@ -28,6 +28,13 @@ type Payment = {
   status: string;
 };
 
+type Total = {
+  month: string;
+  total: string;
+  currency: string;
+  payments: number;
+};
+
 async function get(query: string) {
   const response = await fetch(baseUrl + query);
   return { status: response.status, body: (await response.json()) as unknown };
@@ -114,4 +121,13 @@ test("payments of the same day are sorted by id", async () => {
   );
 
   assert.deepEqual(payments, sorted);
+});
+
+test("payments field type must be number", async () => {
+  const { body } = await get("/totals");
+  const totals = body as Total[];
+
+  totals.forEach((item) => {
+    assert.equal(typeof item.payments, "number");
+  });
 });
