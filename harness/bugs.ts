@@ -128,4 +128,46 @@ export const bugs: Bug[] = [
     find: "count(*)::int as payments",
     replace: "count(*) payments",
   },
+  {
+    name: "paid total includes pending and failed payments",
+    file: "server/contractors.ts",
+    find: "AND p.status = 'paid'",
+    replace: "",
+  },
+  {
+    name: "unknown contractor id returns 200 instead of 404",
+    file: "server/contractors.ts",
+    find: "if (!contractor) {\n    return res.status(404)",
+    replace: "if (!contractor) {\n    return res.status(200)",
+  },
+  {
+    name: "invalid contractor id is not rejected",
+    file: "server/contractors.ts",
+    find: "if (!parsed.success) {\n    return res.status(404)",
+    replace: "if (!parsed.success) {\n    return res.status(200)",
+  },
+  {
+    name: "paid is null when contractor has no payments",
+    file: "server/contractors.ts",
+    find: "paid: paidResult.rows }",
+    replace: "paid: paidResult.rows[0] ?? null }",
+  },
+  {
+    name: "paid total comes back as a number not text",
+    file: "server/contractors.ts",
+    find: "sum(p.amount) as total",
+    replace: "sum(p.amount)::float as total",
+  },
+  {
+    name: "two currencies are summed together in paid",
+    file: "server/contractors.ts",
+    find: "sum(p.amount) as total",
+    replace: "sum(sum(p.amount)) OVER () as total",
+  },
+  {
+    name: "an id too big for the database is accepted",
+    file: "server/contractors.ts",
+    find: ".max(2147483647)",
+    replace: "",
+  },
 ];

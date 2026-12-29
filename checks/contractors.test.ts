@@ -98,3 +98,89 @@ test("a quote in q is just text", async () => {
 test("bonus: % is just text", async () => {
   assert.deepEqual(await getContractors("%"), []);
 });
+
+// GET /api/contractors/:id
+
+async function getContractor(id: number | string) {
+  return fetch(`${baseUrl}/api/contractors/${id}`);
+}
+
+test("GET /:id returns the contractor with all list fields plus paid", async () => {
+  const response = await getContractor(1);
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as Record<string, unknown>;
+  assert.deepEqual(body, {
+    id: 1,
+    fullName: "Maria Papadopoulou",
+    email: "maria@mail.gr",
+    country: "GR",
+    company: "Acme Corp",
+    activeContracts: 1,
+    paid: [{ currency: "EUR", total: "12600.00" }],
+  });
+});
+
+test("GET /:id returns 404 for an unknown id", async () => {
+  const response = await getContractor(999);
+  assert.equal(response.status, 404);
+});
+
+test("GET /:id returns 404 for a non-numeric id", async () => {
+  const response = await getContractor("abc");
+  assert.equal(response.status, 404);
+});
+
+test("GET /:id paid is an empty array when the contractor was never paid", async () => {
+  const response = await getContractor(12); // Hannah — no contract
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as Record<string, unknown>;
+  assert.deepEqual(body.paid, []);
+});
+
+test("GET /:id pending and failed payments are excluded from paid", async () => {
+  // Ana (id=3): Sep paid 3800, Oct paid 3800, Nov pending 3800 → total 7600
+  const response = await getContractor(3);
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as Record<string, unknown>;
+  const paid = body.paid as Array<Record<string, unknown>>;
+  assert.equal(paid.length, 1);
+  assert.equal(paid[0].total, "7600.00");
+});
+
+test("GET /:id should return 404 for a very long id", async () => {
+  const response = await getContractor("99999999999");
+  assert.equal(response.status, 404);
+});
+
+test("GET /api/contractors/:id never adds two different currencies together", async () => {
+  await pool.query(/* sql */ `
+    INSERT INTO
+      payments (
+        id,
+        contract_id,
+        amount,
+        currency,
+        paid_on,
+        status
+      )
+    VALUES
+      (900, 1, 100.00, 'USD', '2026-11-30', 'paid')
+  `);
+
+  try {
+    const response = await fetch(`${baseUrl}/api/contractors/1`);
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as Record<string, unknown>;
+    const paid = body.paid as Array<Record<string, unknown>>;
+    assert.deepEqual(paid, [
+      { currency: "EUR", total: "12600.00" },
+      { currency: "USD", total: "100.00" },
+    ]);
+  } finally {
+    await pool.query(/* sql */ `
+      DELETE FROM payments
+      WHERE
+        id = 900
+    `);
+  }
+});
