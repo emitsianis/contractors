@@ -16,7 +16,6 @@
 ## Code and tests
 
 - Every new endpoint comes with tests. API tests go in `checks/`, page tests go next to the page.
-- Plant a bug in `harness/bugs.ts` for each new rule, and see it caught.
 - Before writing a function, component, type, validation rule or query, search for an existing one and import it. A small change to make it fit is fine, if everything that uses it still works.
 - If it is inside another feature's file, move it to a shared file first. Never copy code between files, and don't add options that nothing uses yet.
 
