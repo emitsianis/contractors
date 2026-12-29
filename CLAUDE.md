@@ -26,4 +26,4 @@
 - Don't modify or create files that have nothing to do with the task.
 - Never change an existing test just to make it pass.
 - Never run `npm run db:reset`.
-- At the end, say what you didn't check.
+- Before you finish, look for what you didn't check. Check what you can: if the test data doesn't have the case, add it inside the test and remove it after. Tell me only what is left and why.
