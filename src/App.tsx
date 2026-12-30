@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { ContractorsPage } from './contractors/ContractorsPage.tsx'
 import { ContractsPage } from './contracts/ContractsPage.tsx'
+import { PaymentsPage } from './payments/PaymentsPage.tsx'
 
 // Simple tabs for now. Feature 3 moves this into the URL.
 export default function App() {
-  const [page, setPage] = useState<'contractors' | 'contracts'>('contractors')
+  const [page, setPage] = useState<'contractors' | 'contracts' | 'payments'>('contractors')
   const tab = (name: typeof page) =>
     `text-sm capitalize ${page === name ? 'font-medium text-indigo-600' : 'text-slate-500 hover:text-slate-900'}`
 
@@ -19,10 +20,15 @@ export default function App() {
           <button className={tab('contracts')} onClick={() => setPage('contracts')}>
             contracts
           </button>
+          <button className={tab('payments')} onClick={() => setPage('payments')}>
+            payments
+          </button>
         </nav>
       </header>
       <main className="mx-auto max-w-5xl px-6 py-8">
-        {page === 'contractors' ? <ContractorsPage /> : <ContractsPage />}
+        {page === 'contractors' && <ContractorsPage />}
+        {page === 'contracts' && <ContractsPage />}
+        {page === 'payments' && <PaymentsPage />}
       </main>
     </div>
   )
