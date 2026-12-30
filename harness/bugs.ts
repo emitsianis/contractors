@@ -170,4 +170,10 @@ export const bugs: Bug[] = [
     find: ".max(2147483647)",
     replace: "",
   },
+  {
+    name: "a contractor id too big for the database is accepted",
+    file: "server/contracts.ts",
+    find: "if (!idParamSchema.safeParse({ id: contractorId }).success) {",
+    replace: "if (false) {",
+  },
 ];

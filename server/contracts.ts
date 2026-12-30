@@ -70,6 +70,12 @@ contractsRouter.post("/", async (req, res) => {
   const { title, contractorId, monthlyRate, startDate, endDate, currency } =
     result.data;
 
+  if (!idParamSchema.safeParse({ id: contractorId }).success) {
+    return res
+      .status(400)
+      .json({ errors: { contractorId: "Contractor not found" } });
+  }
+
   let data;
   try {
     data = await pool.query(

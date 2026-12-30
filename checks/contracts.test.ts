@@ -137,6 +137,14 @@ test("the contractor must be chosen and must exist", async () => {
   );
 });
 
+test("a contractor id too big for the database is not found", async () => {
+  await expectError(
+    { contractorId: 99999999999 },
+    "contractorId",
+    "Contractor not found",
+  );
+});
+
 test("several wrong fields are all reported", async () => {
   const { status, body } = await send("POST", "", {
     ...valid,
