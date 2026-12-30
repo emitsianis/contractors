@@ -31,8 +31,8 @@
  * Check your work:  npm run check
  */
 import { Router } from "express";
-import z from "zod";
 import { pool } from "./db.ts";
+import { idParamSchema } from "./utils.ts";
 
 export const contractorsRouter = Router();
 
@@ -73,10 +73,6 @@ contractorsRouter.get("/", async (req, res) => {
   );
 
   return res.status(200).json(result.rows);
-});
-
-const idParamSchema = z.object({
-  id: z.coerce.number().int().positive().max(2147483647),
 });
 
 contractorsRouter.get("/:id", async (req, res) => {

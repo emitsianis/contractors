@@ -166,7 +166,7 @@ export const bugs: Bug[] = [
   },
   {
     name: "an id too big for the database is accepted",
-    file: "server/contractors.ts",
+    file: "server/utils.ts",
     find: ".max(2147483647)",
     replace: "",
   },

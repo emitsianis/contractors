@@ -187,3 +187,9 @@ test("editing an unknown contract is a 404", async () => {
   assert.equal((await send("PUT", "/99999", valid)).status, 404);
   assert.equal((await send("PUT", "/abc", valid)).status, 404);
 });
+
+test("editing an id too big for the database is a 404", async () => {
+  const { status, body } = await send("PUT", "/99999999999", valid);
+  assert.equal(status, 404);
+  assert.deepEqual(body, { error: "Contract not found" });
+});

@@ -27,7 +27,7 @@ import { Router } from "express";
 import { pool } from "./db.ts";
 import z from "zod";
 import { contractSchema } from "../shared/contract.ts";
-import { firstErrors } from "./utils.ts";
+import { firstErrors, idParamSchema } from "./utils.ts";
 
 export const contractsRouter = Router();
 
@@ -110,9 +110,11 @@ contractsRouter.put("/:id", async (req, res) => {
     return res.status(400).json({ errors: firstErrors(result.error) });
   }
 
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id))
+  const params = idParamSchema.safeParse(req.params);
+  if (!params.success)
     return res.status(404).json({ error: "Contract not found" });
+
+  const { id } = params.data;
 
   let contract = await findContract(id);
   if (!contract) return res.status(404).json({ error: "Contract not found" });
