@@ -34,7 +34,11 @@ import { useState } from "react";
 import { getContractors, type Contractor } from "./api.ts";
 import { useDebouncedValue } from "../hooks/useDebouncedValue.ts";
 
-export function ContractorsPage() {
+export function ContractorsPage({
+  onSelect,
+}: {
+  onSelect?: (id: number) => void;
+}) {
   const [text, setText] = useState("");
   const query = useDebouncedValue(text.trim());
 
@@ -77,6 +81,7 @@ export function ContractorsPage() {
               <Th>Country</Th>
               <Th>Company</Th>
               <Th>Active Contracts</Th>
+              {onSelect && <Th />}
             </tr>
           </thead>
           <tbody>
@@ -87,6 +92,11 @@ export function ContractorsPage() {
                 <Td>{item.country}</Td>
                 <Td>{item.company}</Td>
                 <Td>{item.activeContracts}</Td>
+                {onSelect && (
+                  <Td>
+                    <Button onClick={() => onSelect(item.id)}>View</Button>
+                  </Td>
+                )}
               </tr>
             ))}
           </tbody>
