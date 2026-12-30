@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { bugs } from "./bugs.ts";
 
 const project = join(import.meta.dirname, "..");
@@ -24,6 +24,8 @@ function passes(script: string) {
     const child = spawn("npm", ["run", "-s", script], {
       cwd: copy,
       stdio: "ignore",
+      // Its own database, so npm run check can run at the same time.
+      env: { ...process.env, TEST_DB: `${basename(project)}_bugs` },
     });
     child.on("close", (code) => resolve(code === 0));
   });

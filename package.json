@@ -10,8 +10,7 @@
     "db:reset": "docker exec -i iv-postgres psql -U postgres < db/schema.sql",
     "check": "tsc -b && oxlint && npm run -s test:api && npm run -s test:page",
     "build": "tsc -b && vite build",
-    "db:test": "docker exec -i iv-postgres psql -q -U postgres -v db=payroll_test < db/schema.sql",
-    "test:api": "npm run -s db:test && node --env-file=.env.test --test --test-concurrency=1 \"checks/*.test.ts\"",
+    "test:api": "node --env-file=.env.test harness/test-api.ts",
     "test:page": "vitest run",
     "bugs": "node harness/plant-bugs.ts"
   },

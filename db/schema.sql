@@ -4,7 +4,7 @@
  *
  * (Re)create it any time:   npm run db:reset     (deletes your changes)
  *
- * npm run check uses a second copy, payroll_test, and recreates it every time,
+ * npm run check uses its own copy, like payroll_test, and recreates it every time,
  * so the checks never touch the data you see in the app.
  */
 

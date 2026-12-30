@@ -15,4 +15,4 @@ description: Add an API endpoint together with its checks. Use when asked to add
 
      A line that starts with `?` means the bug was not tested: fix its `find` text. Never change the real code for that, make the `find` text longer until it matches only once.
 
-5. Run "npm run build", "npm run check" and then "npm run bugs". Don't run the last two in parallel, they share a db.
+5. Run "npm run build", "npm run check" and then "npm run bugs".

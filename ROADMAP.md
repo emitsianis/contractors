@@ -5,7 +5,7 @@ parts are ready.
 
     npm run dev        app on http://localhost:5180, API on 3100
     npm run check      types, lint, API checks and page tests
-    npm run test:api   only the API checks   (own database: payroll_test)
+    npm run test:api   only the API checks   (own database, named after the folder)
     npm run test:page  only the page tests
     npm run bugs       plants bugs in a copy, shows which ones no check catches
     npm run db:reset   fresh data (deletes your changes)

@@ -4,7 +4,6 @@
 
 - Run the app: `npm run dev`
 - Before the work is done, `npm run check` must pass, and `npm run bugs` must catch every planted bug.
-- Never run `check` and `bugs` at the same time, they share one test database.
 
 ## API
 
