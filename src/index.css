@@ -1,1 +1,7 @@
 @import 'tailwindcss';
+
+/* Keep the scrollbar's space free, so a long page doesn't move everything. */
+html {
+  scrollbar-gutter: stable;
+  background: var(--color-slate-50);
+}
