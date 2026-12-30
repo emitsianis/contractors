@@ -1,7 +1,4 @@
-/*
- * The API rules of feature 2, as code. Uses the payroll_test database, never
- * the one you see in the app.
- */
+/* The rules of POST and PUT /api/contracts, as code. */
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";

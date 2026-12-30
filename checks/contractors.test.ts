@@ -1,9 +1,4 @@
-/*
- * The API rules of feature 1, as code. Run with:  npm run check
- *
- * This is the first piece of the harness: later, when AI writes a feature,
- * checks like these decide if it is right, not how good the code looks.
- */
+/* The rules of GET /api/contractors, as code. */
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -95,7 +90,7 @@ test("a quote in q is just text", async () => {
   assert.deepEqual(await getContractors("' OR 1=1 --"), []);
 });
 
-test("bonus: % is just text", async () => {
+test("% is just text", async () => {
   assert.deepEqual(await getContractors("%"), []);
 });
 

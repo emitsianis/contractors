@@ -12,7 +12,8 @@
     "build": "tsc -b && vite build",
     "test:api": "node --env-file=.env.test harness/test-api.ts",
     "test:page": "vitest run",
-    "bugs": "node harness/plant-bugs.ts"
+    "bugs": "node harness/plant-bugs.ts",
+    "exam": "node --env-file=.env.test harness/test-api.ts \"experiments/*/exam.test.ts\""
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

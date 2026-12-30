@@ -53,26 +53,6 @@ paymentsRouter.get("/", async (req, res) => {
   return res.status(200).json(payments.rows);
 });
 
-/*
- * FEATURE 3, step 3: totals per month   (you write this one, no AI)
- *
- * GET /api/payments/totals
- *
- * How much was paid each month:
- *   [{ "month": "2026-11", "currency": "EUR", "total": "22900.00", "payments": 5 }, ...]
- *
- * Rules:
- *   1. One row for each month and currency. Never add euros and dollars.
- *   2. Only payments that were really paid, not pending or failed.
- *   3. total is text, like every amount. payments is a number.
- *   4. Newest month first. In the same month, sorted by currency.
- *
- * Try the query in DataGrip first, then bring it here.
- * Check your work:  npm run test:api
- *
- * Then think: your CLAUDE.md says every ORDER BY ends with id. There is no id
- * here. Is the order still the same every time? Why?
- */
 paymentsRouter.get("/totals", async (_req, res) => {
   const payments = await pool.query(/* sql */ `
     SELECT

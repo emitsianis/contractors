@@ -1,7 +1,3 @@
-/*
- * Ready made: the same pattern as ContractorsPage, so there is nothing new to
- * learn by typing it. The form is yours: ContractForm.tsx
- */
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button, Message, PageTitle, Table, Td, Th } from "../ui.tsx";

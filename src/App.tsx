@@ -4,7 +4,6 @@ import { ContractorPage } from './contractors/ContractorPage.tsx'
 import { ContractsPage } from './contracts/ContractsPage.tsx'
 import { PaymentsPage } from './payments/PaymentsPage.tsx'
 
-// Simple tabs for now. Feature 3 moves this into the URL.
 export default function App() {
   const [page, setPage] = useState<'contractors' | 'contracts' | 'payments'>('contractors')
   const [contractorId, setContractorId] = useState<number | null>(null)
