@@ -28,6 +28,9 @@ What I took from them:
 - **Green tests are not enough.** One test looked for "paid" and found it in a
   dropdown, not in the table. Only a planted bug showed it.
 - **Use the page yourself.** No test noticed that the layout moved between tabs.
+- **A hook needs testing too.** My first one didn't let an agent stop while the
+  checks were red. But the agent was right to stop: it was waiting for my answer.
+  Now the hook blocks it once, so it knows about the problem, and CI catches the rest.
 
 ## How the agents are kept honest
 
@@ -35,17 +38,19 @@ What I took from them:
 | ---------------------------------- | ----------------------------------------------------------------------------------------- |
 | [`CLAUDE.md`](CLAUDE.md)           | The rules an agent can't see in the code                                                  |
 | [`.claude/skills`](.claude/skills) | The steps for a new endpoint, a new page, and planting bugs                               |
-| `npm run check`                    | Types, lint, 46 API tests and 27 page tests                                               |
-| `npm run bugs`                     | Breaks a copy of the code in 38 ways, one at a time, and shows which bugs no test notices |
+| `npm run check`                    | Types, lint, 58 API tests and 47 page tests                                               |
+| `npm run bugs`                     | Breaks a copy of the code in 69 ways, one at a time, and shows which bugs no test notices |
+| [A hook](.claude/settings.json)    | Runs the check when an agent says it's done, and sends it back once if something fails    |
+| [CI](.github/workflows/check.yml)  | Runs the same check on GitHub, on every push to `main` and every pull request             |
 
-The last one is mutation testing with bugs picked by hand, in
+`npm run bugs` is mutation testing with bugs picked by hand, in
 [`harness/bugs.ts`](harness/bugs.ts):
 
 ```text
 caught   Try again does nothing on the payments page (page test)
 caught   the payments table shows no status (page test)
 
-0 of 38 bugs escaped
+0 of 69 bugs escaped
 ```
 
 ## The app
@@ -53,17 +58,22 @@ caught   the payments table shows no status (page test)
 Contractors with search, contracts you can add and edit, and payments with
 filters. There is also an endpoint for the totals per month and currency.
 
+Running payroll for a month creates one payment for each active contract. The
+month is unique in the database, so two people clicking at the same moment can't
+pay everyone twice. The run and its payments are saved in one transaction, so a
+failure halfway saves nothing and it's safe to try again.
+
 React 19, TanStack Query, Tailwind, Express 5, Zod and PostgreSQL, in TypeScript.
 The SQL is written by hand, without an ORM.
 
 ### Who wrote what
 
-| Part                                                                                | Written by                    |
-| ----------------------------------------------------------------------------------- | ----------------------------- |
-| Contractors list, adding and editing contracts, totals query                        | Me                            |
-| Payments endpoint and page, contractor endpoint and page                            | Agents, reviewed by me        |
-| `CLAUDE.md` and the skills                                                          | Me, with feedback from Claude |
-| Setup, styling, test data, the contracts table, the bug runner and the hidden tests | Claude                        |
+| Part                                                                                                                     | Written by                    |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| Contractors list, adding and editing contracts, totals query, running payroll (tables and endpoint)                      | Me                            |
+| Payments endpoint and page, contractor endpoint and page, payroll page                                                   | Agents, reviewed by me        |
+| `CLAUDE.md` and the skills                                                                                               | Me, with feedback from Claude |
+| Setup, styling, test data, the contracts table, the bug runner, the payroll API tests, the hidden tests, the hook and CI | Claude                        |
 
 ### Run it
 
@@ -82,7 +92,7 @@ The app is on http://localhost:5180.
 | Command            |                                                          |
 | ------------------ | -------------------------------------------------------- |
 | `npm run check`    | everything that must pass before work is done            |
-| `npm run bugs`     | plant the bugs, takes a minute or two                    |
+| `npm run bugs`     | plant the bugs, takes about three minutes                |
 | `npm run exam`     | the hidden tests of the experiments, on the current code |
 | `npm run db:reset` | create the database again, **deletes your changes**      |
 
@@ -91,6 +101,6 @@ The app is on http://localhost:5180.
 - [x] Contractors list with search
 - [x] Add and edit a contract
 - [x] Payments, with agents
-- [ ] Run payroll, and never pay twice. A hook and CI run the checks
+- [x] Run payroll, and never pay twice. A hook and CI run the checks
 - [ ] Login and roles. An AI reviewer, scored on planted bugs
 - [ ] Ask about payments in plain English, scored on questions with known answers
