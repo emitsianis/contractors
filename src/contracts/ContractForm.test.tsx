@@ -1,25 +1,3 @@
-/*
- * Page tests for the contract form. The setup and the first test are ready.
- *
- * Your turn, two bugs from harness/bugs.ts still escape:
- *
- *   1. "a new contract goes to the wrong contractor"
- *      Fill in the form, choose Nikos, save. Was Nikos's id sent?
- *      What the form sent (saving also reloads the contractors, so look for
- *      the POST, not for the last request):
- *        const post = vi.mocked(fetch).mock.calls.find(
- *          ([, options]) => options?.method === "POST",
- *        );
- *        JSON.parse(post?.[1]?.body as string)
- *
- *   2. "no empty option, ui and state differ"
- *      Open the form and touch nothing. What does the dropdown show?
- *      Wait for the contractors first.
- *
- * Find a field by its label:   screen.getByLabelText("Title")
- * Choose in a dropdown:        await userEvent.selectOptions(field, "Nikos Georgiou")
- * Fill in a date:              await userEvent.type(field, "2026-01-01")
- */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";

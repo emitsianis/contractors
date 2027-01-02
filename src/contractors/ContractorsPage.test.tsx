@@ -32,7 +32,6 @@ function openPage(fakeFetch: (url: string) => Promise<Response>) {
   );
 }
 
-// This is the bug with the bracket: the API checks could not see it.
 test("the first load shows Loading..., then the table", async () => {
   let answer = (_response: Response) => {};
   openPage(() => new Promise((resolve) => (answer = resolve)));

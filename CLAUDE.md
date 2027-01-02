@@ -18,6 +18,9 @@
 - Plant a bug in `harness/bugs.ts` for each new rule, and see it caught.
 - Before writing a function, component, type, validation rule or query, search for an existing one and import it. A small change to make it fit is fine, if everything that uses it still works.
 - If it is inside another feature's file, move it to a shared file first. Never copy code between files, and don't add options that nothing uses yet.
+- Write a comment only for what the code can't say: why it's done this way, or what breaks without it. The reader has never seen our chat or the old code, so never mention the task, a past bug or what you changed. If a comment explains what the code does, use a better name instead.
+  - Good: "Offline it must fail, not wait and run payroll later."
+  - Bad: "Loop over the months", "This is the bug we fixed".
 
 ## Boundaries
 
