@@ -14,3 +14,7 @@ export function firstErrors(error: z.ZodError) {
     ]),
   );
 }
+
+export const validateMonth = z
+  .string("Invalid month")
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Invalid month");

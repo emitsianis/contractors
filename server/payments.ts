@@ -1,16 +1,13 @@
 import { Router } from "express";
 import { pool } from "./db.ts";
 import z from "zod";
-import { firstErrors } from "./utils.ts";
+import { firstErrors, validateMonth } from "./utils.ts";
 
 export const paymentsRouter = Router();
 
 const querySchema = z.object({
   status: z.enum(["paid", "pending", "failed"], "Invalid status").optional(),
-  month: z
-    .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Invalid month")
-    .optional(),
+  month: validateMonth.optional(),
 });
 
 paymentsRouter.get("/", async (req, res) => {
