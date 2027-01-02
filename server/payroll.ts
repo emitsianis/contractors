@@ -77,7 +77,7 @@ payrollRouter.post("/", async (req, res) => {
           payroll_runs (month)
         VALUES
           ($1)
-        ON CONFLICT DO NOTHING
+        ON CONFLICT (month) DO NOTHING
         RETURNING
           id;
       `,

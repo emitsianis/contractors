@@ -92,7 +92,7 @@ export const bugs: Bug[] = [
   },
   {
     name: "invalid month format passes validation",
-    file: "server/payments.ts",
+    file: "server/utils.ts",
     find: `.regex(/^\\d{4}-(0[1-9]|1[0-2])$/, "Invalid month")`,
     replace: "",
   },
@@ -233,5 +233,39 @@ export const bugs: Bug[] = [
     file: "src/payments/PaymentsPage.tsx",
     find: "<Td>{payment.status}</Td>",
     replace: "<Td>{null}</Td>",
+  },
+  {
+    name: "a contract that ends during the month is not paid",
+    file: "server/payroll.ts",
+    find: "OR end_date >= ($1 || '-01')::date",
+    replace: "OR end_date >= ($1 || '-01')::date + interval '1 month'",
+  },
+  {
+    name: "a month with no active contracts is saved as run",
+    file: "server/payroll.ts",
+    find: `if (payments.rowCount === 0) {
+      await client.query("ROLLBACK");`,
+    replace: `if (payments.rowCount === 0) {
+     await client.query("COMMIT");
+    `,
+  },
+  {
+    name: "the transaction stays open when there are no active contracts",
+    file: "server/payroll.ts",
+    find: `if (payments.rowCount === 0) {
+      await client.query("ROLLBACK");`,
+    replace: `if (payments.rowCount === 0) {`,
+  },
+  {
+    name: "payments are dated the first day of the next month",
+    file: "server/payroll.ts",
+    find: "- interval '1 day'",
+    replace: "",
+  },
+  {
+    name: "the same month can be paid twice",
+    file: "db/schema.sql",
+    find: "month text NOT NULL UNIQUE",
+    replace: "month text NOT NULL",
   },
 ];
